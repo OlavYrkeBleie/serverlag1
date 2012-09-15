@@ -1,0 +1,11 @@
+# SpawnPreGen config
+
+# world to pregen in
+world: world
+
+# how far out from spawn to generate (in chunks)
+radius: 15
+
+# how many chunks per server tick
+# keep this low (1-3) or the server will lag during pregen
+chunks-per-tick: 2

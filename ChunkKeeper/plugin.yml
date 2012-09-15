@@ -1,0 +1,10 @@
+name: ChunkKeeper
+main: me.olavyb.chunkkeeper.ChunkKeeper
+version: 0.2
+description: keeps configured chunk zones always loaded
+author: olavyb
+commands:
+  ckload:
+    description: force reload all zones now
+    usage: /<command>
+    permission: chunkkeeper.load

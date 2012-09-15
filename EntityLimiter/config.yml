@@ -1,0 +1,28 @@
+# EntityLimiter config
+
+# max mobs per chunk before it starts removing them
+# removes the newest ones first
+max-mobs-per-chunk: 50
+
+# max dropped items (on the ground) per chunk
+max-items-per-chunk: 30
+
+# whether to also limit dropped items
+limit-items: true
+
+# how often to check chunks (in ticks, 20 = 1 second)
+check-interval: 100
+
+# mob types to count and limit
+# only these types get culled, players and other entities are safe
+limited-types:
+  - COW
+  - SHEEP
+  - PIG
+  - CHICKEN
+  - ZOMBIE
+  - SKELETON
+  - CREEPER
+  - SPIDER
+  - ENDERMAN
+  - SLIME
