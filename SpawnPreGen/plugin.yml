@@ -6,4 +6,4 @@ author: olavyb
 commands:
   pregen:
     description: pre gen spawn chunks
-    usage: /<command> start [radius] | stop | status
+    usage: /<command> start [radius]
