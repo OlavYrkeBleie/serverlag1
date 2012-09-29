@@ -30,7 +30,6 @@ public class SpawnPreGen extends JavaPlugin {
         if (taskid != -1) {
             getServer().getScheduler().cancelTask(taskid);
         }
-        getLogger().info("SpawnPreGen disabled");
     }
 
     @Override
@@ -64,7 +63,6 @@ public class SpawnPreGen extends JavaPlugin {
             return true;
         }
 
-        // >> 4 = divide by 16, chunk coords
         int spawnCX = genWorld.getSpawnLocation().getBlockX() >> 4;
         int spawnCZ = genWorld.getSpawnLocation().getBlockZ() >> 4;
 
@@ -85,11 +83,13 @@ public class SpawnPreGen extends JavaPlugin {
                 for (int i = 0; i < pertick; i++) {
                     if (cx > endX) {
                         running = false;
-                        sender.sendMessage("[SpawnPreGen] done! " + done + " chunks generated.");
+                        sender.sendMessage("[SpawnPreGen] done! generated " + done + " chunks.");
                         return;
                     }
                     genWorld.loadChunk(cx, cz, true);
-                    genWorld.unloadChunk(cx, cz, false);
+                    // fix: save=true so the chunks actually get saved to disk
+                    // previously was false which meant we regenerated same chunks every time lol
+                    genWorld.unloadChunk(cx, cz, true);
                     done++;
                     cz++;
                     if (cz > endZ) {
