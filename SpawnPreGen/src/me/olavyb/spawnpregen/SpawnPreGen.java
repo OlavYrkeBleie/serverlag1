@@ -1,6 +1,7 @@
 package me.olavyb.spawnpregen;
 
 import org.bukkit.World;
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -36,69 +37,95 @@ public class SpawnPreGen extends JavaPlugin {
     public boolean onCommand(final CommandSender sender, Command cmd, String label, String[] args) {
         if (!cmd.getName().equalsIgnoreCase("pregen")) return false;
 
-        if (args.length == 0 || !args[0].equalsIgnoreCase("start")) {
-            sender.sendMessage("usage: /pregen start [radius]");
+        if (args.length == 0) {
+            sender.sendMessage(ChatColor.RED + "usage: /pregen start [radius] | stop | status");
             return true;
         }
 
-        if (running) {
-            sender.sendMessage("already running");
-            return true;
-        }
-
-        int radius = getConfig().getInt("radius", 15);
-        if (args.length >= 2) {
-            try {
-                radius = Integer.parseInt(args[1]);
-            } catch (NumberFormatException ex) {
-                sender.sendMessage("invalid number");
+        if (args[0].equalsIgnoreCase("stop")) {
+            if (!running) {
+                sender.sendMessage("not running");
                 return true;
             }
-        }
-
-        String wname = getConfig().getString("world", "world");
-        genWorld = getServer().getWorld(wname);
-        if (genWorld == null) {
-            sender.sendMessage("world not found: " + wname);
+            running = false;
+            if (taskid != -1) {
+                getServer().getScheduler().cancelTask(taskid);
+                taskid = -1;
+            }
+            sender.sendMessage(ChatColor.YELLOW + "stopped at " + done + "/" + total + " chunks");
             return true;
         }
 
-        int spawnCX = genWorld.getSpawnLocation().getBlockX() >> 4;
-        int spawnCZ = genWorld.getSpawnLocation().getBlockZ() >> 4;
+        if (args[0].equalsIgnoreCase("status")) {
+            if (!running) {
+                sender.sendMessage("not running");
+            } else {
+                sender.sendMessage("progress: " + done + "/" + total + " chunks");
+            }
+            return true;
+        }
 
-        cx = spawnCX - radius;
-        cz = startZ = spawnCZ - radius;
-        endX = spawnCX + radius;
-        endZ = spawnCZ + radius;
-        done = 0;
-        total = (radius * 2 + 1) * (radius * 2 + 1);
-        running = true;
+        if (args[0].equalsIgnoreCase("start")) {
+            if (running) {
+                sender.sendMessage(ChatColor.RED + "already running. /pregen stop first");
+                return true;
+            }
 
-        final int pertick = getConfig().getInt("chunks-per-tick", 2);
-        sender.sendMessage("[SpawnPreGen] starting! radius=" + radius + " total=" + total);
-
-        taskid = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
-            public void run() {
-                if (!running) return;
-                for (int i = 0; i < pertick; i++) {
-                    if (cx > endX) {
-                        running = false;
-                        sender.sendMessage("[SpawnPreGen] done! generated " + done + " chunks.");
-                        return;
-                    }
-                    genWorld.loadChunk(cx, cz, true);
-                    // fix: save=true so the chunks actually get saved to disk
-                    // previously was false which meant we regenerated same chunks every time lol
-                    genWorld.unloadChunk(cx, cz, true);
-                    done++;
-                    cz++;
-                    if (cz > endZ) {
-                        cz = startZ;
-                        cx++;
-                    }
+            int radius = getConfig().getInt("radius", 15);
+            if (args.length >= 2) {
+                try {
+                    radius = Integer.parseInt(args[1]);
+                } catch (NumberFormatException ex) {
+                    sender.sendMessage("invalid number");
+                    return true;
                 }
             }
-        }, 20L, 1L);
+
+            String wname = getConfig().getString("world", "world");
+            genWorld = getServer().getWorld(wname);
+            if (genWorld == null) {
+                sender.sendMessage("world not found: " + wname);
+                return true;
+            }
+
+            int spawnCX = genWorld.getSpawnLocation().getBlockX() >> 4;
+            int spawnCZ = genWorld.getSpawnLocation().getBlockZ() >> 4;
+
+            cx = spawnCX - radius;
+            cz = startZ = spawnCZ - radius;
+            endX = spawnCX + radius;
+            endZ = spawnCZ + radius;
+            done = 0;
+            total = (radius * 2 + 1) * (radius * 2 + 1);
+            running = true;
+
+            final int pertick = getConfig().getInt("chunks-per-tick", 2);
+            sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] starting! radius=" + radius + " total=" + total);
+
+            taskid = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+                public void run() {
+                    if (!running) return;
+                    for (int i = 0; i < pertick; i++) {
+                        if (cx > endX) {
+                            running = false;
+                            sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] done! generated " + done + " chunks.");
+                            return;
+                        }
+                        genWorld.loadChunk(cx, cz, true);
+                        genWorld.unloadChunk(cx, cz, true);
+                        done++;
+                        cz++;
+                        if (cz > endZ) {
+                            cz = startZ;
+                            cx++;
+                        }
+                    }
+                }
+            }, 20L, 1L);
+            return true;
+        }
+
+        sender.sendMessage("unknown command");
         return true;
     }
 }
