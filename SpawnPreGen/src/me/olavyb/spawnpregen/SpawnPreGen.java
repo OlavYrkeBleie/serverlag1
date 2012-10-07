@@ -4,6 +4,7 @@ import org.bukkit.World;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 // SpawnPreGen - generates chunks around spawn
@@ -23,7 +24,7 @@ public class SpawnPreGen extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        getLogger().info("SpawnPreGen enabled. /pregen start to begin");
+        getLogger().info("SpawnPreGen enabled. use /pregen start to begin.");
     }
 
     @Override
@@ -31,6 +32,7 @@ public class SpawnPreGen extends JavaPlugin {
         if (taskid != -1) {
             getServer().getScheduler().cancelTask(taskid);
         }
+        getLogger().info("SpawnPreGen disabled");
     }
 
     @Override
@@ -44,7 +46,7 @@ public class SpawnPreGen extends JavaPlugin {
 
         if (args[0].equalsIgnoreCase("stop")) {
             if (!running) {
-                sender.sendMessage("not running");
+                sender.sendMessage("pregen isnt running");
                 return true;
             }
             running = false;
@@ -52,22 +54,23 @@ public class SpawnPreGen extends JavaPlugin {
                 getServer().getScheduler().cancelTask(taskid);
                 taskid = -1;
             }
-            sender.sendMessage(ChatColor.YELLOW + "stopped at " + done + "/" + total + " chunks");
+            sender.sendMessage(ChatColor.YELLOW + "stopped. completed " + done + " of " + total + " chunks");
             return true;
         }
 
         if (args[0].equalsIgnoreCase("status")) {
             if (!running) {
-                sender.sendMessage("not running");
+                sender.sendMessage(ChatColor.YELLOW + "not running");
             } else {
-                sender.sendMessage("progress: " + done + "/" + total + " chunks");
+                int pct = (total > 0) ? (done * 100 / total) : 0;
+                sender.sendMessage(ChatColor.GREEN + "progress: " + done + "/" + total + " (" + pct + "%)");
             }
             return true;
         }
 
         if (args[0].equalsIgnoreCase("start")) {
             if (running) {
-                sender.sendMessage(ChatColor.RED + "already running. /pregen stop first");
+                sender.sendMessage(ChatColor.RED + "already running. do /pregen stop first");
                 return true;
             }
 
@@ -76,7 +79,7 @@ public class SpawnPreGen extends JavaPlugin {
                 try {
                     radius = Integer.parseInt(args[1]);
                 } catch (NumberFormatException ex) {
-                    sender.sendMessage("invalid number");
+                    sender.sendMessage(ChatColor.RED + "invalid radius");
                     return true;
                 }
             }
@@ -84,10 +87,12 @@ public class SpawnPreGen extends JavaPlugin {
             String wname = getConfig().getString("world", "world");
             genWorld = getServer().getWorld(wname);
             if (genWorld == null) {
-                sender.sendMessage("world not found: " + wname);
+                sender.sendMessage(ChatColor.RED + "world not found: " + wname);
                 return true;
             }
 
+            // >> 4 is same as / 16, converts block coords to chunk coords
+            // Sigurd told me this trick
             int spawnCX = genWorld.getSpawnLocation().getBlockX() >> 4;
             int spawnCZ = genWorld.getSpawnLocation().getBlockZ() >> 4;
 
@@ -100,15 +105,25 @@ public class SpawnPreGen extends JavaPlugin {
             running = true;
 
             final int pertick = getConfig().getInt("chunks-per-tick", 2);
-            sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] starting! radius=" + radius + " total=" + total);
 
-            taskid = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+            sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] starting! radius=" + radius + " total=" + total + " chunks");
+
+            // save taskid before scheduling so the finish callback can cancel it
+            // had a bug before where taskid was -1 inside the runnable
+            final int[] tid = new int[]{-1};
+            tid[0] = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
                 public void run() {
                     if (!running) return;
                     for (int i = 0; i < pertick; i++) {
                         if (cx > endX) {
                             running = false;
-                            sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] done! generated " + done + " chunks.");
+                            getLogger().info("SpawnPreGen done! generated " + done + " chunks");
+                            if (sender instanceof Player && ((Player) sender).isOnline()) {
+                                sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] done! " + done + " chunks generated.");
+                            }
+                            // cancel using the saved id
+                            getServer().getScheduler().cancelTask(tid[0]);
+                            taskid = -1;
                             return;
                         }
                         genWorld.loadChunk(cx, cz, true);
@@ -122,10 +137,11 @@ public class SpawnPreGen extends JavaPlugin {
                     }
                 }
             }, 20L, 1L);
+            taskid = tid[0];
             return true;
         }
 
-        sender.sendMessage("unknown command");
+        sender.sendMessage(ChatColor.RED + "unknown args");
         return true;
     }
 }
