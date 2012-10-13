@@ -1,23 +1,20 @@
 serverlag1
 ==========
 
-some bukkit plugins i made for my server to reduce lag. mostly chunk and entity stuff.
+bukkit plugins to reduce server lag. chunk pregeneration + forced loading.
 
-tested on craftbukkit 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.9
+tested on: craftbukkit 1.3.2
 
 plugins
 -------
-- SpawnPreGen   - pre generates chunks around spawn so players dont lag exploring
-- ChunkKeeper   - keeps important areas always loaded (spawn, hubs, farms)
-- EntityLimiter - limits mobs and items per chunk to cut down tick time
+SpawnPreGen
+  pre-generates chunks around spawn so players dont cause lag when exploring
+  commands:
+    /pregen start [radius]  - start generating
+    /pregen stop            - stop early
+    /pregen status          - show progress
+  config: world, radius, chunks-per-tick
 
-note: project abandoned. craftbukkit got dmca'd in september 2014 by wesley wolfe.
-everything just died. no point updating for spigot when the whole thing fell apart.
-use at your own risk, no support
+more plugins coming
 
-installation
-------------
-drop the .jar in your plugins/ folder
-edit config.yml after first run
-
-if something breaks idk sorry, worked on my server
+installation: drop the .jar in plugins/, restart, edit config.yml
