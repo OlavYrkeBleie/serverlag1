@@ -1,14 +1,10 @@
 # ChunkKeeper config
 
-# how often to check and reload chunks (in ticks, 20 ticks = 1 second)
-# 200 = every 10 seconds
+# how often to check in ticks (20 ticks = 1 second)
 check-interval: 200
 
 # zones to keep loaded
-# format: worldname:centerChunkX:centerChunkZ:radius
-# to get chunk coords: stand there and do /chunk or just divide your XZ by 16
-# radius 0 = just that one chunk, radius 5 = 11x11 area
+# format: worldname:chunkX:chunkZ:radius
+# radius 0 = just that chunk, radius 3 = 7x7 area
 zones:
-  - "world:0:0:5"
-  # - "world:32:0:3"
-  # - "world_nether:0:0:2"
+  - "world:0:0:3"
