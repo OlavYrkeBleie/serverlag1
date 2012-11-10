@@ -19,14 +19,17 @@ public class ChunkKeeper extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         loadZones();
+        // do an immediate load on startup so chunks are ready before players join
+        keepChunks();
         startTask();
-        getLogger().info("ChunkKeeper enabled. " + zones.size() + " zone(s)");
+        getLogger().info("ChunkKeeper enabled. " + zones.size() + " zone(s) loaded.");
     }
 
     @Override
     public void onDisable() {
         if (taskid != -1) {
             getServer().getScheduler().cancelTask(taskid);
+            taskid = -1;
         }
         getLogger().info("ChunkKeeper disabled");
     }
@@ -39,7 +42,8 @@ public class ChunkKeeper extends JavaPlugin {
         for (String entry : list) {
             String[] parts = entry.split(":");
             if (parts.length != 4) {
-                getLogger().warning("bad zone (skipping): " + entry);
+                getLogger().warning("bad zone format, skipping: " + entry);
+                getLogger().warning("expected: worldname:chunkX:chunkZ:radius");
                 continue;
             }
             zones.add(parts);
@@ -73,7 +77,7 @@ public class ChunkKeeper extends JavaPlugin {
                     }
                 }
             } catch (NumberFormatException e) {
-                // bad config entry
+                continue;
             }
         }
         if (reloaded > 0) {
