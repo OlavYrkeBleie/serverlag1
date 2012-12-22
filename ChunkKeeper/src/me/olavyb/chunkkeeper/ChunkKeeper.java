@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.World;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 // ChunkKeeper - keeps configured zones always loaded
@@ -19,7 +22,6 @@ public class ChunkKeeper extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         loadZones();
-        // do an immediate load on startup so chunks are ready before players join
         keepChunks();
         startTask();
         getLogger().info("ChunkKeeper enabled. " + zones.size() + " zone(s) loaded.");
@@ -38,12 +40,10 @@ public class ChunkKeeper extends JavaPlugin {
         zones.clear();
         List<String> list = getConfig().getStringList("zones");
         if (list == null) return;
-
         for (String entry : list) {
             String[] parts = entry.split(":");
             if (parts.length != 4) {
                 getLogger().warning("bad zone format, skipping: " + entry);
-                getLogger().warning("expected: worldname:chunkX:chunkZ:radius");
                 continue;
             }
             zones.add(parts);
@@ -83,5 +83,14 @@ public class ChunkKeeper extends JavaPlugin {
         if (reloaded > 0) {
             getLogger().info("ChunkKeeper: reloaded " + reloaded + " chunk(s)");
         }
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (!cmd.getName().equalsIgnoreCase("ckload")) return false;
+        sender.sendMessage(ChatColor.YELLOW + "[ChunkKeeper] reloading zones...");
+        keepChunks();
+        sender.sendMessage(ChatColor.GREEN + "[ChunkKeeper] done");
+        return true;
     }
 }
