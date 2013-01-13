@@ -1,27 +1,34 @@
 package me.olavyb.entitylimiter;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-// EntityLimiter - kills excess mobs per chunk
-// each mob takes CPU every tick so too many = lag
+// EntityLimiter - removes excess mobs and dropped items per chunk
 // by olavyb
 
 public class EntityLimiter extends JavaPlugin {
 
-    // max mobs per chunk before we start removing
-    private static final int MAX_MOBS = 50;
-
+    private Set<String> limitedTypes = new HashSet<String>();
+    private int maxMobs = 50;
+    private int maxItems = 30;
+    private boolean doItems = true;
     private int taskid = -1;
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
+        loadSettings();
         startTask();
-        getLogger().info("EntityLimiter enabled. max " + MAX_MOBS + " mobs per chunk");
+        getLogger().info("EntityLimiter enabled. mob limit=" + maxMobs);
     }
 
     @Override
@@ -32,44 +39,73 @@ public class EntityLimiter extends JavaPlugin {
         getLogger().info("EntityLimiter disabled");
     }
 
-    private void startTask() {
-        // run every 5 seconds
-        taskid = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
-            public void run() {
-                scan();
+    private void loadSettings() {
+        maxMobs  = getConfig().getInt("max-mobs-per-chunk", 50);
+        maxItems = getConfig().getInt("max-items-per-chunk", 30);
+        doItems  = getConfig().getBoolean("limit-items", true);
+
+        limitedTypes.clear();
+        List<String> types = getConfig().getStringList("limited-types");
+        if (types != null && types.size() > 0) {
+            for (String t : types) {
+                limitedTypes.add(t.toUpperCase());
             }
-        }, 100L, 100L);
+        } else {
+            limitedTypes.add("COW"); limitedTypes.add("SHEEP");
+            limitedTypes.add("PIG"); limitedTypes.add("CHICKEN");
+            limitedTypes.add("ZOMBIE"); limitedTypes.add("SKELETON");
+            limitedTypes.add("CREEPER"); limitedTypes.add("SPIDER");
+        }
     }
 
-    private void scan() {
-        for (World world : getServer().getWorlds()) {
-            for (Chunk chunk : world.getLoadedChunks()) {
-                checkChunk(chunk);
+    private void startTask() {
+        final long interval = getConfig().getLong("check-interval", 100L);
+        taskid = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+            public void run() {
+                scanAll();
+            }
+        }, 100L, interval);
+    }
+
+    private void scanAll() {
+        for (World w : getServer().getWorlds()) {
+            for (Chunk c : w.getLoadedChunks()) {
+                checkChunk(c);
             }
         }
     }
 
     private void checkChunk(Chunk chunk) {
         Entity[] ents = chunk.getEntities();
-        int count = 0;
+        int mobs = 0, items = 0;
 
-        // count non-player mobs
         for (Entity e : ents) {
-            if (e instanceof LivingEntity && !(e instanceof Player)) {
-                count++;
+            if (e instanceof Item) {
+                items++;
+            } else if (e instanceof LivingEntity && !(e instanceof Player)) {
+                if (limitedTypes.contains(e.getType().toString())) mobs++;
             }
         }
 
-        if (count <= MAX_MOBS) return;
+        if (mobs > maxMobs) {
+            int toKill = mobs - maxMobs;
+            int killed = 0;
+            for (int i = ents.length - 1; i >= 0 && killed < toKill; i--) {
+                Entity e = ents[i];
+                if (e instanceof LivingEntity && !(e instanceof Player)
+                        && limitedTypes.contains(e.getType().toString())) {
+                    e.remove(); killed++;
+                }
+            }
+        }
 
-        // kill the extras, from end of array
-        int toKill = count - MAX_MOBS;
-        int killed = 0;
-        for (int i = ents.length - 1; i >= 0 && killed < toKill; i--) {
-            Entity e = ents[i];
-            if (e instanceof LivingEntity && !(e instanceof Player)) {
-                e.remove();
-                killed++;
+        if (doItems && items > maxItems) {
+            int toRemove = items - maxItems;
+            int removed = 0;
+            for (int i = ents.length - 1; i >= 0 && removed < toRemove; i--) {
+                if (ents[i] instanceof Item) {
+                    ents[i].remove(); removed++;
+                }
             }
         }
     }
