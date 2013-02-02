@@ -18,9 +18,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class EntityLimiter extends JavaPlugin {
 
     private Set<String> limitedTypes = new HashSet<String>();
-    private int maxMobs = 50;
+    private int maxMobs  = 50;
     private int maxItems = 30;
     private boolean doItems = true;
+    private boolean skipPlayerChunks = true; // dont cull chunks a player is standing in
     private int taskid = -1;
 
     @Override
@@ -40,16 +41,15 @@ public class EntityLimiter extends JavaPlugin {
     }
 
     private void loadSettings() {
-        maxMobs  = getConfig().getInt("max-mobs-per-chunk", 50);
-        maxItems = getConfig().getInt("max-items-per-chunk", 30);
-        doItems  = getConfig().getBoolean("limit-items", true);
+        maxMobs           = getConfig().getInt("max-mobs-per-chunk", 50);
+        maxItems          = getConfig().getInt("max-items-per-chunk", 30);
+        doItems           = getConfig().getBoolean("limit-items", true);
+        skipPlayerChunks  = getConfig().getBoolean("skip-player-chunks", true);
 
         limitedTypes.clear();
         List<String> types = getConfig().getStringList("limited-types");
         if (types != null && types.size() > 0) {
-            for (String t : types) {
-                limitedTypes.add(t.toUpperCase());
-            }
+            for (String t : types) limitedTypes.add(t.toUpperCase());
         } else {
             limitedTypes.add("COW"); limitedTypes.add("SHEEP");
             limitedTypes.add("PIG"); limitedTypes.add("CHICKEN");
@@ -70,9 +70,19 @@ public class EntityLimiter extends JavaPlugin {
     private void scanAll() {
         for (World w : getServer().getWorlds()) {
             for (Chunk c : w.getLoadedChunks()) {
+                // skip chunks with players in them to avoid removing mobs they're fighting
+                if (skipPlayerChunks && hasPlayer(c)) continue;
                 checkChunk(c);
             }
         }
+    }
+
+    // check if any player is in this chunk
+    private boolean hasPlayer(Chunk chunk) {
+        for (Entity e : chunk.getEntities()) {
+            if (e instanceof Player) return true;
+        }
+        return false;
     }
 
     private void checkChunk(Chunk chunk) {
@@ -103,9 +113,7 @@ public class EntityLimiter extends JavaPlugin {
             int toRemove = items - maxItems;
             int removed = 0;
             for (int i = ents.length - 1; i >= 0 && removed < toRemove; i--) {
-                if (ents[i] instanceof Item) {
-                    ents[i].remove(); removed++;
-                }
+                if (ents[i] instanceof Item) { ents[i].remove(); removed++; }
             }
         }
     }

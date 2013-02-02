@@ -9,11 +9,14 @@ max-items-per-chunk: 30
 # whether to also remove dropped items
 limit-items: true
 
+# skip chunks that a player is currently standing in
+# prevents mobs getting killed right in front of players
+skip-player-chunks: true
+
 # check interval in ticks (20 = 1 sec)
 check-interval: 100
 
-# which mob types to limit
-# other entity types (players, item frames, boats etc) are never touched
+# mob types to limit
 limited-types:
   - COW
   - SHEEP
