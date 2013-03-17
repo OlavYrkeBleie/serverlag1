@@ -108,8 +108,8 @@ public class SpawnPreGen extends JavaPlugin {
 
             sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] starting! radius=" + radius + " total=" + total + " chunks");
 
-            // save taskid before scheduling so the finish callback can cancel it
-            // had a bug before where taskid was -1 inside the runnable
+            // int[] wrapper so we can read taskid from inside the runnable
+            // idk if theres a cleaner way but this works
             final int[] tid = new int[]{-1};
             tid[0] = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
                 public void run() {
