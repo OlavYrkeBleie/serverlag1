@@ -14,6 +14,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 // EntityLimiter - removes excess mobs and dropped items per chunk
 // by olavyb
+// added /elcheck command to diagnose lag chunks
 
 public class EntityLimiter extends JavaPlugin {
 
@@ -38,6 +39,23 @@ public class EntityLimiter extends JavaPlugin {
             getServer().getScheduler().cancelTask(taskid);
         }
         getLogger().info("EntityLimiter disabled");
+    }
+
+    @Override
+    public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command cmd, String label, String[] args) {
+        if (!cmd.getName().equalsIgnoreCase("elcheck")) return false;
+        if (!(sender instanceof Player)) { sender.sendMessage("players only"); return true; }
+        Player p = (Player) sender;
+        Chunk chunk = p.getLocation().getChunk();
+        Entity[] ents = chunk.getEntities();
+        int mobs = 0, items = 0, other = 0;
+        for (Entity e : ents) {
+            if (e instanceof Item) items++;
+            else if (e instanceof LivingEntity) mobs++;
+            else other++;
+        }
+        p.sendMessage("chunk " + chunk.getX() + "," + chunk.getZ() + ": mobs=" + mobs + " items=" + items + " other=" + other);
+        return true;
     }
 
     private void loadSettings() {
