@@ -10,7 +10,6 @@ max-items-per-chunk: 30
 limit-items: true
 
 # skip chunks that a player is currently standing in
-# prevents mobs getting killed right in front of players
 skip-player-chunks: true
 
 # check interval in ticks (20 = 1 sec)
@@ -26,3 +25,5 @@ limited-types:
   - SKELETON
   - CREEPER
   - SPIDER
+  - ENDERMAN
+  - SLIME
