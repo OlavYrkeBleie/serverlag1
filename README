@@ -1,20 +1,44 @@
 serverlag1
 ==========
 
-bukkit plugins to reduce server lag. chunk pregeneration + forced loading.
-
-tested on: craftbukkit 1.3.2
+bukkit plugins to reduce server lag.
+tested on craftbukkit 1.3.2, 1.4.7, 1.5.2
 
 plugins
 -------
+
 SpawnPreGen
-  pre-generates chunks around spawn so players dont cause lag when exploring
+  pre-generates chunks around spawn so players dont lag exploring
   commands:
-    /pregen start [radius]  - start generating
-    /pregen stop            - stop early
+    /pregen start [radius]  - start generating, default radius from config
+    /pregen stop            - stop
     /pregen status          - show progress
-  config: world, radius, chunks-per-tick
+  config: SpawnPreGen/config.yml
 
-more plugins coming
+ChunkKeeper
+  keeps configured chunk zones always loaded
+  good for spawn, hubs, mob grinders, anything that needs to run 24/7
+  commands:
+    /ckload  - force reload all zones right now
+  config: ChunkKeeper/config.yml
 
-installation: drop the .jar in plugins/, restart, edit config.yml
+EntityLimiter
+  removes excess mobs and dropped items per chunk
+  each mob uses CPU every tick so having 200 cows in one area kills your tps
+  commands:
+    /elcheck - show entity counts in your current chunk
+  config: EntityLimiter/config.yml
+
+installation
+------------
+build with eclipse or get the jar from releases
+put jar in plugins/, restart server, edit config.yml
+
+known issues
+------------
+- SpawnPreGen: if you stop mid-way and restart the server,
+  it wont remember where it was. just run it again with a smaller radius
+- ChunkKeeper: nether world needs to be already loaded or it wont find it on startup
+  workaround: use /ckload after players visit nether first
+
+if something doesnt work idk sorry, report in comments
