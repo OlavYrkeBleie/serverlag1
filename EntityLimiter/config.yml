@@ -1,10 +1,11 @@
 # EntityLimiter config
+# tuned defaults after testing on live server
 
-# mob limit per chunk
-max-mobs-per-chunk: 50
+# mob limit per chunk (was 50, lowering slightly)
+max-mobs-per-chunk: 40
 
 # dropped item limit per chunk
-max-items-per-chunk: 30
+max-items-per-chunk: 25
 
 # whether to also remove dropped items
 limit-items: true
@@ -13,6 +14,7 @@ limit-items: true
 skip-player-chunks: true
 
 # check interval in ticks (20 = 1 sec)
+# 100 = every 5 seconds
 check-interval: 100
 
 # mob types to limit
