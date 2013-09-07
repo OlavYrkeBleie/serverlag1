@@ -1,9 +1,14 @@
 name: SpawnPreGen
 main: me.olavyb.spawnpregen.SpawnPreGen
-version: 0.2
+version: 0.3
 description: pre generates chunks around spawn
 author: olavyb
 commands:
   pregen:
     description: pre gen spawn chunks
     usage: /<command> start [radius] | stop | status
+    permission: spawnpregen.use
+permissions:
+  spawnpregen.use:
+    description: use /pregen command
+    default: op

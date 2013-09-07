@@ -7,3 +7,8 @@ commands:
   ckload:
     description: force reload all zones
     usage: /<command>
+    permission: chunkkeeper.load
+permissions:
+  chunkkeeper.load:
+    description: use /ckload
+    default: op

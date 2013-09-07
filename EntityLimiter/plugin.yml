@@ -1,9 +1,14 @@
 name: EntityLimiter
 main: me.olavyb.entitylimiter.EntityLimiter
-version: 0.2
+version: 0.3
 description: limits entities per chunk to reduce tick lag
 author: olavyb
 commands:
   elcheck:
     description: show entity counts in your chunk
     usage: /<command>
+    permission: entitylimiter.check
+permissions:
+  entitylimiter.check:
+    description: use /elcheck
+    default: op
