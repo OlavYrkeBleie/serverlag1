@@ -1,23 +1,13 @@
 # EntityLimiter config
-# tuned defaults after testing on live server
+# note: entity type names changed slightly in 1.7, check yours with /elcheck
 
-# mob limit per chunk (was 50, lowering slightly)
 max-mobs-per-chunk: 40
-
-# dropped item limit per chunk
 max-items-per-chunk: 25
-
-# whether to also remove dropped items
 limit-items: true
-
-# skip chunks that a player is currently standing in
 skip-player-chunks: true
-
-# check interval in ticks (20 = 1 sec)
-# 100 = every 5 seconds
 check-interval: 100
 
-# mob types to limit
+# 1.7 entity type names (some changed from 1.6)
 limited-types:
   - COW
   - SHEEP
@@ -27,5 +17,7 @@ limited-types:
   - SKELETON
   - CREEPER
   - SPIDER
+  - CAVE_SPIDER
   - ENDERMAN
   - SLIME
+  - MAGMA_CUBE
