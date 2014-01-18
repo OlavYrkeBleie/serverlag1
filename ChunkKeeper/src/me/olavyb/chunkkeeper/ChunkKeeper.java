@@ -12,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 // ChunkKeeper - keeps configured zones always loaded
 // by olavyb
+// fixed: task wasnt being cancelled properly on disable, leaked memory over time
 
 public class ChunkKeeper extends JavaPlugin {
 
@@ -33,6 +34,7 @@ public class ChunkKeeper extends JavaPlugin {
             getServer().getScheduler().cancelTask(taskid);
             taskid = -1;
         }
+        zones.clear(); // help gc
         getLogger().info("ChunkKeeper disabled");
     }
 
@@ -44,6 +46,7 @@ public class ChunkKeeper extends JavaPlugin {
             String[] parts = entry.split(":");
             if (parts.length != 4) {
                 getLogger().warning("bad zone format, skipping: " + entry);
+                getLogger().warning("expected: worldname:chunkX:chunkZ:radius");
                 continue;
             }
             zones.add(parts);
