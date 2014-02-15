@@ -2,43 +2,49 @@ serverlag1
 ==========
 
 bukkit plugins to reduce server lag.
-tested on craftbukkit 1.3.2, 1.4.7, 1.5.2
+tested on craftbukkit 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.9
 
 plugins
 -------
 
 SpawnPreGen
-  pre-generates chunks around spawn so players dont lag exploring
+  pre-generates chunks around spawn so players dont get freeze lag exploring
   commands:
-    /pregen start [radius]  - start generating, default radius from config
+    /pregen start [radius]  - start generating
     /pregen stop            - stop
-    /pregen status          - show progress
+    /pregen status          - show progress %
   config: SpawnPreGen/config.yml
 
 ChunkKeeper
-  keeps configured chunk zones always loaded
-  good for spawn, hubs, mob grinders, anything that needs to run 24/7
+  keeps configured chunk zones always loaded (spawn, hubs, farms, grinders)
   commands:
-    /ckload  - force reload all zones right now
+    /ckload  - force reload all zones
   config: ChunkKeeper/config.yml
 
 EntityLimiter
   removes excess mobs and dropped items per chunk
-  each mob uses CPU every tick so having 200 cows in one area kills your tps
+  mobs cost CPU each tick, 200 cows = lag. this kills the excess
   commands:
-    /elcheck - show entity counts in your current chunk
+    /elcheck - entity counts in your current chunk
   config: EntityLimiter/config.yml
 
 installation
 ------------
-build with eclipse or get the jar from releases
-put jar in plugins/, restart server, edit config.yml
+build with eclipse or get jar from releases
+drop in plugins/, restart, edit config.yml
+
+notes
+-----
+- these plugins help with specific lag causes but arent a magic fix
+- if ur server is lagging check timings report first (/timings on, wait, /timings paste)
+- SpawnPreGen only helps if players are exploring new terrain
+- ChunkKeeper uses memory (each loaded chunk = ~1MB), dont keep too large zones
+- EntityLimiter wont help if lag is from redstone or other sources
 
 known issues
 ------------
-- SpawnPreGen: if you stop mid-way and restart the server,
-  it wont remember where it was. just run it again with a smaller radius
-- ChunkKeeper: nether world needs to be already loaded or it wont find it on startup
-  workaround: use /ckload after players visit nether first
+- SpawnPreGen: stops if server restarts mid-gen, re-run with smaller radius
+- ChunkKeeper: nether not found on startup if nobody visited yet
+- EntityLimiter: entity names differ between versions, check /elcheck output
 
-if something doesnt work idk sorry, report in comments
+no support sorry, use at ur own risk
