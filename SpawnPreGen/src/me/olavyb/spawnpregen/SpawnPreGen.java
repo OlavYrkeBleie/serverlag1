@@ -7,8 +7,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-// SpawnPreGen - generates chunks around spawn
-// by olavyb
+// SpawnPreGen - pre-generates chunks around spawn to reduce explore lag
+// by olavyb 2012-2014
 
 public class SpawnPreGen extends JavaPlugin {
 
@@ -17,6 +17,7 @@ public class SpawnPreGen extends JavaPlugin {
     private int done = 0;
     private int total = 0;
 
+    // current loop position
     private int cx, cz;
     private int startZ, endX, endZ;
     private World genWorld;
@@ -108,12 +109,12 @@ public class SpawnPreGen extends JavaPlugin {
 
             sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] starting! radius=" + radius + " total=" + total + " chunks");
 
-            // int[] wrapper so we can read taskid from inside the runnable
-            // idk if theres a cleaner way but this works
+            // int[] trick so we can cancel from inside the runnable
             final int[] tid = new int[]{-1};
             tid[0] = getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
                 public void run() {
                     if (!running) return;
+
                     for (int i = 0; i < pertick; i++) {
                         if (cx > endX) {
                             running = false;
@@ -121,13 +122,16 @@ public class SpawnPreGen extends JavaPlugin {
                             if (sender instanceof Player && ((Player) sender).isOnline()) {
                                 sender.sendMessage(ChatColor.GREEN + "[SpawnPreGen] done! " + done + " chunks generated.");
                             }
-                            // cancel using the saved id
                             getServer().getScheduler().cancelTask(tid[0]);
                             taskid = -1;
                             return;
                         }
+
+                        // true = generate if doesnt exist
                         genWorld.loadChunk(cx, cz, true);
+                        // save=true to actually write to disk
                         genWorld.unloadChunk(cx, cz, true);
+
                         done++;
                         cz++;
                         if (cz > endZ) {
